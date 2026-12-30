@@ -81,6 +81,26 @@ export default function Sidebar({ docs }: SidebarProps) {
         </Link>
         <div className="flex items-center gap-2 mb-3 text-[11px] text-[#666]">
           <Link
+            href="/activity"
+            className={`px-2 py-1 rounded-md border text-[11px] transition-colors ${
+              pathname === '/activity'
+                ? 'border-[#6d4fc4] bg-[#1d1d1d] text-[#e0e0e0]'
+                : 'border-[#2a2a2a] bg-[#1a1a1a] text-[#aaa] hover:border-[#3a3a3a] hover:text-[#e0e0e0]'
+            }`}
+          >
+            Activity
+          </Link>
+          <Link
+            href="/ideas"
+            className={`px-2 py-1 rounded-md border text-[11px] transition-colors ${
+              pathname === '/ideas'
+                ? 'border-[#6d4fc4] bg-[#1d1d1d] text-[#e0e0e0]'
+                : 'border-[#2a2a2a] bg-[#1a1a1a] text-[#aaa] hover:border-[#3a3a3a] hover:text-[#e0e0e0]'
+            }`}
+          >
+            Ideas
+          </Link>
+          <Link
             href="/projects"
             className={`px-2 py-1 rounded-md border text-[11px] transition-colors ${
               pathname === '/projects'

@@ -7,11 +7,10 @@ export default async function ActivityPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-3xl font-bold">What Adi Worked On</h1>
+      <h1 className="mb-4 text-3xl font-bold">Daily Activity</h1>
       <p className="mb-8 text-sm text-gray-500">
-        Recent activity pulled from <code>nightly/</code>, <code>memory/</code>, and{' '}
-        <code>reports/</code> in the OpenClaw workspace / brain repo. This is a high-level log of
-        what the agent has been doing and what needs attention.
+        Recent OpenClaw work, automation results, and reports. Activity records can be ingested into
+        <code className="mx-1">mission-control/activity/</code> for a durable timeline.
       </p>
 
       {activity.length === 0 ? (
@@ -37,16 +36,20 @@ export default async function ActivityPage() {
                         'inline-flex items-center rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide ' +
                         (day.source === 'nightly'
                           ? 'bg-blue-50 text-blue-700 border border-blue-100'
-                          : day.source === 'memory'
+                        : day.source === 'memory'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                          : 'bg-purple-50 text-purple-700 border border-purple-100')
+                          : day.source === 'report'
+                          ? 'bg-purple-50 text-purple-700 border border-purple-100'
+                          : 'bg-amber-50 text-amber-700 border border-amber-100')
                       }
                     >
                       {day.source === 'nightly'
                         ? 'Nightly'
                         : day.source === 'memory'
                         ? 'Memory'
-                        : 'Report'}
+                        : day.source === 'report'
+                        ? 'Report'
+                        : 'Activity'}
                     </span>
                   </div>
                 </div>

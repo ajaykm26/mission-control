@@ -4,7 +4,7 @@ import matter from 'gray-matter';
 
 export interface ActivityDay {
   date: string; // YYYY-MM-DD
-  source: 'nightly' | 'memory' | 'report';
+  source: 'nightly' | 'memory' | 'report' | 'activity';
   title: string;
   summary: string;
   filePath: string;
@@ -18,7 +18,7 @@ function readDirSafe(dir: string): string[] {
   }
 }
 
-function loadDailyFiles(root: string, source: 'nightly' | 'memory' | 'report'): ActivityDay[] {
+function loadDailyFiles(root: string, source: 'nightly' | 'memory' | 'report' | 'activity'): ActivityDay[] {
   const absRoot = path.resolve(process.cwd(), '..', root);
   const files = readDirSafe(absRoot).filter((f) => f.endsWith('.md'));
 
@@ -29,7 +29,7 @@ function loadDailyFiles(root: string, source: 'nightly' | 'memory' | 'report'): 
 
     const date = (data.date as string) || file.replace(/\.mdx?$/, '');
     const defaultTitlePrefix =
-      source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : 'Report';
+      source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : source === 'report' ? 'Report' : 'Activity';
     const title = (data.title as string) || `${defaultTitlePrefix} — ${date}`;
 
     // Take the first non-empty paragraph as a summary
@@ -83,7 +83,7 @@ async function githubFetch(pathname: string) {
 
 async function loadGithubDailyFiles(
   dir: string,
-  source: 'nightly' | 'memory' | 'report'
+  source: 'nightly' | 'memory' | 'report' | 'activity'
 ): Promise<ActivityDay[]> {
   try {
     const items = await githubFetch(
@@ -103,7 +103,7 @@ async function loadGithubDailyFiles(
 
       const date = (data.date as string) || file.name.replace(/\.mdx?$/, '');
       const defaultTitlePrefix =
-        source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : 'Report';
+        source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : source === 'report' ? 'Report' : 'Activity';
       const title = (data.title as string) || `${defaultTitlePrefix} — ${date}`;
 
       const lines = content.split(/\r?\n/).map((l) => l.trim());
@@ -139,8 +139,9 @@ export async function getRecentActivity(limit = 10): Promise<ActivityDay[]> {
   const nightly = await loadGithubDailyFiles('nightly', 'nightly');
   const memory = await loadGithubDailyFiles('agent-memory', 'memory');
   const reports = await loadGithubDailyFiles('reports', 'report');
+  const activity = await loadGithubDailyFiles('mission-control/activity', 'activity');
 
-  const all = [...nightly, ...memory, ...reports];
+  const all = [...nightly, ...memory, ...reports, ...activity];
 
   all.sort((a, b) => {
     if (a.date === b.date) {
@@ -150,6 +151,7 @@ export async function getRecentActivity(limit = 10): Promise<ActivityDay[]> {
         nightly: 0,
         memory: 1,
         report: 2,
+        activity: 3,
       };
       return order[a.source] - order[b.source];
     }

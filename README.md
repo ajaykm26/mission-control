@@ -74,3 +74,31 @@ If frontmatter is missing, the filename is used as the title and the parent fold
 - **gray-matter** — frontmatter parsing
 - **react-markdown** + **remark-gfm** + **rehype-highlight** — Markdown rendering
 - No database — data is Markdown in GitHub `brain` + local workspace logs
+## Mission Control tracking
+
+Mission Control keeps the existing Markdown-first workflow and adds structured views for the work that OpenClaw produces:
+
+- `/activity` shows activity records from `mission-control/activity/` alongside nightly, memory, and report notes.
+- `/ideas` reads daily idea notes from `brain/ideas/` and tracks them from `new` through `shipped`.
+- `/projects` understands `status`, `progress`, `completed`, `remaining`, and `blockers` frontmatter.
+
+Example project frontmatter:
+
+```yaml
+---
+title: Mission Control
+status: active
+progress: 40
+owner: Ajay
+completed:
+  - Repository review
+remaining:
+  - Activity ingestion
+  - Project detail dashboard
+blockers: []
+---
+```
+
+### Recording OpenClaw activity
+
+`POST /api/activity` creates an immutable Markdown activity record in the configured brain repository. It requires both `GITHUB_TOKEN` and `MISSION_CONTROL_INGEST_TOKEN`; send the latter as `Authorization: Bearer <token>`. The request body accepts `title`, `summary`, and optional `status`, `type`, `project`, and ISO-8601 `timestamp` fields.

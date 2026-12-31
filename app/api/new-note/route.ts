@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { authenticateRequest, validateBrainMarkdownPath } from '@/lib/write-security'
 
 const GITHUB_OWNER = 'ajaykm26'
 const GITHUB_REPO = 'brain'
@@ -13,6 +14,9 @@ function todayISODate(tzOffsetMinutes = -300) {
 
 export async function POST(request: Request) {
   try {
+    const auth = authenticateRequest(request)
+    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
+
     const token = process.env.GITHUB_TOKEN
     if (!token) {
       return NextResponse.json({ error: 'GITHUB_TOKEN is not configured' }, { status: 500 })
@@ -41,6 +45,9 @@ export async function POST(request: Request) {
       title = body.title || `Research — ${today}`
       frontmatterCategory = 'research'
     }
+
+    const pathError = validateBrainMarkdownPath(path)
+    if (pathError) return NextResponse.json({ error: pathError }, { status: 400 })
 
     // Check if file already exists
     const headRes = await fetch(

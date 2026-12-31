@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { authenticateRequest, validateBrainMarkdownPath } from '@/lib/write-security'
 
 const GITHUB_OWNER = 'ajaykm26'
 const GITHUB_REPO = 'brain'
@@ -6,10 +7,8 @@ const GITHUB_API = 'https://api.github.com'
 
 export async function POST(request: Request) {
   try {
-    const token = process.env.GITHUB_TOKEN
-    if (!token) {
-      return NextResponse.json({ error: 'GITHUB_TOKEN is not configured' }, { status: 500 })
-    }
+    const auth = authenticateRequest(request)
+    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
 
     const body = await request.json()
     const { path, content, message } = body as {
@@ -21,8 +20,15 @@ export async function POST(request: Request) {
     if (!path || typeof path !== 'string') {
       return NextResponse.json({ error: 'Missing or invalid path' }, { status: 400 })
     }
+    const pathError = validateBrainMarkdownPath(path)
+    if (pathError) return NextResponse.json({ error: pathError }, { status: 400 })
     if (typeof content !== 'string') {
       return NextResponse.json({ error: 'Missing or invalid content' }, { status: 400 })
+    }
+
+    const token = process.env.GITHUB_TOKEN
+    if (!token) {
+      return NextResponse.json({ error: 'GITHUB_TOKEN is not configured' }, { status: 500 })
     }
 
     const commitMessage = message && typeof message === 'string' && message.trim().length > 0

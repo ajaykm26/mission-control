@@ -1,162 +1,86 @@
-import fs from 'fs';
-import path from 'path';
-import matter from 'gray-matter';
+import matter from 'gray-matter'
+import { github, isGitHubClientError } from '@/lib/github'
 
 export interface ActivityDay {
-  date: string; // YYYY-MM-DD
-  source: 'nightly' | 'memory' | 'report' | 'activity';
-  title: string;
-  summary: string;
-  filePath: string;
+  date: string
+  source: 'nightly' | 'memory' | 'report' | 'activity'
+  title: string
+  summary: string
+  filePath: string
 }
 
-function readDirSafe(dir: string): string[] {
-  try {
-    return fs.readdirSync(dir);
-  } catch {
-    return [];
+export interface ActivityResult {
+  activity: ActivityDay[]
+  error?: {
+    kind: string
+    message: string
   }
 }
 
-function loadDailyFiles(root: string, source: 'nightly' | 'memory' | 'report' | 'activity'): ActivityDay[] {
-  const absRoot = path.resolve(process.cwd(), '..', root);
-  const files = readDirSafe(absRoot).filter((f) => f.endsWith('.md'));
+function defaultTitle(source: ActivityDay['source'], date: string): string {
+  const prefix = source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : source === 'report' ? 'Report' : 'Activity'
+  return `${prefix} — ${date}`
+}
 
-  const days: ActivityDay[] = files.map((file) => {
-    const fullPath = path.join(absRoot, file);
-    const raw = fs.readFileSync(fullPath, 'utf8');
-    const { data, content } = matter(raw);
-
-    const date = (data.date as string) || file.replace(/\.mdx?$/, '');
-    const defaultTitlePrefix =
-      source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : source === 'report' ? 'Report' : 'Activity';
-    const title = (data.title as string) || `${defaultTitlePrefix} — ${date}`;
-
-    // Take the first non-empty paragraph as a summary
-    const lines = content.split(/\r?\n/).map((l) => l.trim());
-    const firstParagraphLines: string[] = [];
-    for (const line of lines) {
-      if (!line) {
-        if (firstParagraphLines.length > 0) break;
-        continue;
-      }
-      // skip headings
-      if (line.startsWith('#')) continue;
-      firstParagraphLines.push(line);
+function firstParagraph(content: string): string {
+  const lines = content.split(/\r?\n/).map((line) => line.trim())
+  const paragraph: string[] = []
+  for (const line of lines) {
+    if (!line) {
+      if (paragraph.length > 0) break
+      continue
     }
-    const summary = firstParagraphLines.join(' ');
-
-    return {
-      date,
-      source,
-      title,
-      summary,
-      filePath: fullPath,
-    };
-  });
-
-  return days;
-}
-
-// --- GitHub-backed memory loader ---
-
-const GITHUB_OWNER = 'ajaykm26';
-const GITHUB_REPO = 'brain';
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITHUB_API = 'https://api.github.com';
-
-async function githubFetch(pathname: string) {
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github.v3+json',
-  };
-  if (GITHUB_TOKEN) {
-    headers['Authorization'] = `Bearer ${GITHUB_TOKEN}`;
+    if (!line.startsWith('#')) paragraph.push(line)
   }
-  const res = await fetch(`${GITHUB_API}${pathname}`, {
-    headers,
-    // Memory/activity can be slightly stale; revalidate periodically.
-    next: { revalidate: 60 },
-  });
-  if (!res.ok) throw new Error(`GitHub API error: ${res.status} ${pathname}`);
-  return res.json();
+  return paragraph.join(' ')
 }
 
 async function loadGithubDailyFiles(
   dir: string,
-  source: 'nightly' | 'memory' | 'report' | 'activity'
+  source: ActivityDay['source'],
 ): Promise<ActivityDay[]> {
-  try {
-    const items = await githubFetch(
-      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${dir}`
-    );
+  const items = await github.listDirectory(dir)
+  const files = items.filter((item) => item.type === 'file' && item.name.endsWith('.md'))
 
-    const files = (items as any[]).filter(
-      (item) => item.type === 'file' && item.name.endsWith('.md')
-    );
-
-    const days: ActivityDay[] = [];
-
-    for (const file of files) {
-      const rawRes = await fetch(file.download_url);
-      const raw = await rawRes.text();
-      const { data, content } = matter(raw);
-
-      const date = (data.date as string) || file.name.replace(/\.mdx?$/, '');
-      const defaultTitlePrefix =
-        source === 'nightly' ? 'Nightly' : source === 'memory' ? 'Memory' : source === 'report' ? 'Report' : 'Activity';
-      const title = (data.title as string) || `${defaultTitlePrefix} — ${date}`;
-
-      const lines = content.split(/\r?\n/).map((l) => l.trim());
-      const firstParagraphLines: string[] = [];
-      for (const line of lines) {
-        if (!line) {
-          if (firstParagraphLines.length > 0) break;
-          continue;
-        }
-        if (line.startsWith('#')) continue;
-        firstParagraphLines.push(line);
-      }
-      const summary = firstParagraphLines.join(' ');
-
-      days.push({
-        date,
-        source,
-        title,
-        summary,
-        filePath: file.path,
-      });
+  const days = await Promise.all(files.map(async (file): Promise<ActivityDay | null> => {
+    if (!file.download_url) return null
+    const raw = await github.getDownloadText(file.download_url)
+    const { data, content } = matter(raw)
+    const date = (data.date as string) || file.name.replace(/\.mdx?$/, '')
+    return {
+      date,
+      source,
+      title: (data.title as string) || defaultTitle(source, date),
+      summary: firstParagraph(content),
+      filePath: file.path,
     }
+  }))
 
-    return days;
-  } catch (e) {
-    console.error('Failed to load GitHub-backed activity files', dir, e);
-    return [];
-  }
+  return days.filter((day): day is ActivityDay => day !== null)
 }
 
-export async function getRecentActivity(limit = 10): Promise<ActivityDay[]> {
-  // All sources now come from the GitHub-backed brain repo mirrors
-  const nightly = await loadGithubDailyFiles('nightly', 'nightly');
-  const memory = await loadGithubDailyFiles('agent-memory', 'memory');
-  const reports = await loadGithubDailyFiles('reports', 'report');
-  const activity = await loadGithubDailyFiles('mission-control/activity', 'activity');
+export async function getRecentActivity(limit = 10): Promise<ActivityResult> {
+  try {
+    const [nightly, memory, reports, activity] = await Promise.all([
+      loadGithubDailyFiles('nightly', 'nightly'),
+      loadGithubDailyFiles('agent-memory', 'memory'),
+      loadGithubDailyFiles('reports', 'report'),
+      loadGithubDailyFiles('mission-control/activity', 'activity'),
+    ])
 
-  const all = [...nightly, ...memory, ...reports, ...activity];
-
-  all.sort((a, b) => {
-    if (a.date === b.date) {
-      if (a.source === b.source) return 0;
-      // Prefer nightly over memory over report when dates are equal
-      const order: Record<ActivityDay['source'], number> = {
-        nightly: 0,
-        memory: 1,
-        report: 2,
-        activity: 3,
-      };
-      return order[a.source] - order[b.source];
+    const all = [...nightly, ...memory, ...reports, ...activity]
+    all.sort((a, b) => {
+      if (a.date === b.date) {
+        const order: Record<ActivityDay['source'], number> = { nightly: 0, memory: 1, report: 2, activity: 3 }
+        return order[a.source] - order[b.source]
+      }
+      return a.date < b.date ? 1 : -1
+    })
+    return { activity: all.slice(0, limit) }
+  } catch (error) {
+    if (isGitHubClientError(error)) {
+      return { activity: [], error: { kind: error.kind, message: error.message } }
     }
-    return a.date < b.date ? 1 : -1;
-  });
-
-  return all.slice(0, limit);
+    return { activity: [], error: { kind: 'unknown', message: 'Could not load activity from GitHub' } }
+  }
 }

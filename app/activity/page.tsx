@@ -3,7 +3,7 @@ import { getRecentActivity } from '@/lib/activity';
 export const revalidate = 60;
 
 export default async function ActivityPage() {
-  const activity = await getRecentActivity(14);
+  const { activity, error } = await getRecentActivity(14);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -12,6 +12,12 @@ export default async function ActivityPage() {
         Recent OpenClaw work, automation results, and reports. Activity records can be ingested into
         <code className="mx-1">mission-control/activity/</code> for a durable timeline.
       </p>
+
+      {error && (
+        <div className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {error.message} ({error.kind})
+        </div>
+      )}
 
       {activity.length === 0 ? (
         <p className="text-gray-500">

@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server'
 import { authenticateRequest, validateBrainMarkdownPath } from '@/lib/write-security'
+import { github, isGitHubClientError } from '@/lib/github'
 
-const GITHUB_OWNER = 'ajaykm26'
-const GITHUB_REPO = 'brain'
-const GITHUB_API = 'https://api.github.com'
+function githubStatus(error: unknown): number {
+  if (!isGitHubClientError(error)) return 500
+  if (error.kind === 'configuration') return 500
+  if (error.kind === 'not_found') return 404
+  if (error.kind === 'bad_request') return 400
+  return 502
+}
 
 function todayISODate(tzOffsetMinutes = -300) {
   // Default tzOffsetMinutes = -300 → America/New_York standard time (UTC-5)
@@ -16,11 +21,6 @@ export async function POST(request: Request) {
   try {
     const auth = authenticateRequest(request)
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
-
-    const token = process.env.GITHUB_TOKEN
-    if (!token) {
-      return NextResponse.json({ error: 'GITHUB_TOKEN is not configured' }, { status: 500 })
-    }
 
     const body = await request.json().catch(() => ({})) as {
       kind?: 'daily' | 'research'
@@ -49,56 +49,21 @@ export async function POST(request: Request) {
     const pathError = validateBrainMarkdownPath(path)
     if (pathError) return NextResponse.json({ error: pathError }, { status: 400 })
 
-    // Check if file already exists
-    const headRes = await fetch(
-      `${GITHUB_API}/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodeURIComponent(path)}`,
-      {
-        headers: {
-          Accept: 'application/vnd.github.v3+json',
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    )
-
-    if (headRes.ok) {
-      // File already exists, just return its path
+    // Check if file already exists. Only a typed 404 means it is safe to create it.
+    try {
+      await github.getFile(path)
       return NextResponse.json({ ok: true, path })
+    } catch (error) {
+      if (!isGitHubClientError(error) || error.kind !== 'not_found') throw error
     }
 
     const stub = `---\ntitle: "${title}"\ndate: "${today}"\ncategory: "${frontmatterCategory}"\ntags: []\n---\n\n# ${title}\n\n`;
 
-    const encodedContent = Buffer.from(stub, 'utf-8').toString('base64')
-
-    const res = await fetch(
-      `${GITHUB_API}/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodeURIComponent(path)}`,
-      {
-        method: 'PUT',
-        headers: {
-          Accept: 'application/vnd.github.v3+json',
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: `Create ${kind} note ${path} from Mission Control`,
-          content: encodedContent,
-        }),
-      },
-    )
-
-    if (!res.ok) {
-      const text = await res.text()
-      return NextResponse.json(
-        { error: 'Failed to create note on GitHub', status: res.status, body: text },
-        { status: 502 },
-      )
-    }
+    await github.putFile(path, stub, `Create ${kind} note ${path} from Mission Control`)
 
     return NextResponse.json({ ok: true, path })
-  } catch (err: any) {
-    console.error('new-note error', err)
-    return NextResponse.json(
-      { error: 'Unexpected error creating note', details: String(err?.message ?? err) },
-      { status: 500 },
-    )
+  } catch (error) {
+    console.error('new-note error', error)
+    return NextResponse.json({ error: isGitHubClientError(error) ? error.message : 'Unexpected error creating note' }, { status: githubStatus(error) })
   }
 }

@@ -111,6 +111,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         {/* Render markdown content for this project. We pass a minimal Doc-like object to DocContent. */}
         <DocContent
           doc={{
+            kind: 'document',
             slug: [params.slug],
             title: frontmatter.title || params.slug,
             date: undefined,

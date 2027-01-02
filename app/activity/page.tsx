@@ -1,4 +1,5 @@
 import { getRecentActivity } from '@/lib/activity';
+import EmptyState from '@/components/EmptyState';
 
 export const revalidate = 60;
 
@@ -15,11 +16,13 @@ export default async function ActivityPage() {
       </p>
 
       {activity.length === 0 ? (
-        <p className="text-slate-400">
-          No activity files found yet. Nightly summaries in <code>nightly/</code>, daily memory logs
-          mirrored into <code>brain/agent-memory/</code>, and daily reports in <code>reports/</code>{' '}
-          will show up here automatically.
-        </p>
+        <EmptyState
+          icon="◷"
+          title="No recent activity"
+          description="Nightly summaries, memory logs, and reports will appear here as Mission Control records new work."
+          actionHref="/"
+          actionLabel="Return to overview"
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {activity.map((day) => (
@@ -36,10 +39,10 @@ export default async function ActivityPage() {
                       className={
                         'inline-flex items-center rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide ' +
                         (day.source === 'nightly'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                          ? 'border border-cyan-300/20 bg-cyan-400/10 text-cyan-200'
                           : day.source === 'memory'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                          : 'bg-purple-50 text-purple-700 border border-purple-100')
+                          ? 'border border-emerald-300/20 bg-emerald-400/10 text-emerald-200'
+                          : 'border border-violet-300/20 bg-violet-400/10 text-violet-200')
                       }
                     >
                       {day.source === 'nightly'

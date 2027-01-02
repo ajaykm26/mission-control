@@ -54,15 +54,15 @@ export default async function TasksPage() {
   const { content, error } = await loadTaskBoardMarkdown();
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-3xl font-bold">Task Board</h1>
-      <p className="mb-6 text-sm text-gray-500">
+    <main className="mc-page">
+      <h1 className="mb-2 text-3xl font-semibold tracking-tight text-slate-100">Task Board</h1>
+      <p className="mb-8 max-w-2xl text-sm leading-6 text-slate-400">
         This board shows tasks for Ajay and Adi as tracked in
         <code className="mx-1">brain/projects/task-board.md</code>. All ongoing work should be
         represented here with a status and assignee.
       </p>
       {error && (
-        <div className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-xs text-rose-200">
           {error}
         </div>
       )}

@@ -69,43 +69,43 @@ export default function Sidebar({ docs }: SidebarProps) {
   }
 
   return (
-    <aside className="w-[240px] flex-shrink-0 flex flex-col h-full bg-[#141414] border-r border-[#1e1e1e]">
+    <aside className="hidden w-[264px] flex-shrink-0 flex-col border-r border-white/[0.07] bg-[#0b0f1a]/90 backdrop-blur-xl md:flex">
       {/* ── Header ── */}
-      <div className="px-3 pt-4 pb-3 border-b border-[#1e1e1e]">
+      <div className="border-b border-white/[0.07] px-4 pb-4 pt-5">
         <Link
           href="/"
           className="flex items-center gap-2 mb-2 hover:opacity-75 transition-opacity"
         >
-          <span className="text-lg leading-none">🧠</span>
-          <span className="font-semibold text-[#e0e0e0] text-sm tracking-tight">Mission Control</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-400 to-cyan-400 text-sm shadow-lg shadow-violet-900/30">🧠</span>
+          <span className="text-sm font-semibold tracking-tight text-slate-100">Mission Control</span>
         </Link>
-        <div className="flex items-center gap-2 mb-3 text-[11px] text-[#666]">
+        <div className="mb-4 mt-5 flex items-center gap-1.5 text-[11px] text-slate-500">
           <Link
             href="/projects"
-            className={`px-2 py-1 rounded-md border text-[11px] transition-colors ${
+            className={`rounded-md border px-2.5 py-1.5 text-[11px] transition-colors ${
               pathname === '/projects'
-                ? 'border-[#6d4fc4] bg-[#1d1d1d] text-[#e0e0e0]'
-                : 'border-[#2a2a2a] bg-[#1a1a1a] text-[#aaa] hover:border-[#3a3a3a] hover:text-[#e0e0e0]'
+                ? 'border-violet-400/40 bg-violet-400/10 text-violet-100'
+                : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-100'
             }`}
           >
             Projects
           </Link>
           <Link
             href="/tasks"
-            className={`px-2 py-1 rounded-md border text-[11px] transition-colors ${
+            className={`rounded-md border px-2.5 py-1.5 text-[11px] transition-colors ${
               pathname === '/tasks'
-                ? 'border-[#6d4fc4] bg-[#1d1d1d] text-[#e0e0e0]'
-                : 'border-[#2a2a2a] bg-[#1a1a1a] text-[#aaa] hover:border-[#3a3a3a] hover:text-[#e0e0e0]'
+                ? 'border-violet-400/40 bg-violet-400/10 text-violet-100'
+                : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-100'
             }`}
           >
             Tasks
           </Link>
           <Link
             href="/calendar"
-            className={`px-2 py-1 rounded-md border text-[11px] transition-colors ${
+            className={`rounded-md border px-2.5 py-1.5 text-[11px] transition-colors ${
               pathname === '/calendar'
-                ? 'border-[#6d4fc4] bg-[#1d1d1d] text-[#e0e0e0]'
-                : 'border-[#2a2a2a] bg-[#1a1a1a] text-[#aaa] hover:border-[#3a3a3a] hover:text-[#e0e0e0]'
+                ? 'border-violet-400/40 bg-violet-400/10 text-violet-100'
+                : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-100'
             }`}
           >
             Calendar
@@ -130,13 +130,13 @@ export default function Sidebar({ docs }: SidebarProps) {
             placeholder="Search..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#1c1c1c] text-[#e0e0e0] text-xs placeholder-[#444] rounded-md pl-7 pr-3 py-1.5 border border-[#2a2a2a] outline-none focus:border-[#6d4fc4] transition-colors"
+            className="w-full rounded-lg border border-white/10 bg-white/[0.04] py-2 pl-8 pr-3 text-xs text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-violet-400/60"
           />
         </div>
       </div>
 
       {/* ── Nav ── */}
-      <nav className="flex-1 overflow-y-auto py-2">
+      <nav className="flex-1 overflow-y-auto py-4">
         {groupOrder.length === 0 && (
           <p className="text-[#444] text-xs px-4 py-3">
             {search ? 'No results' : 'No documents'}
@@ -147,7 +147,7 @@ export default function Sidebar({ docs }: SidebarProps) {
           <div key={group} className="mb-0.5">
             <button
               onClick={() => toggleGroup(group)}
-              className="w-full flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold text-[#4a4a4a] hover:text-[#666] transition-colors uppercase tracking-widest"
+              className="flex w-full items-center gap-1.5 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600 transition-colors hover:text-slate-300"
             >
               <span className="text-xs leading-none">{GROUP_ICONS[group] || '📁'}</span>
               <span className="flex-1 text-left">{group}</span>
@@ -172,7 +172,7 @@ export default function Sidebar({ docs }: SidebarProps) {
                         className={`flex items-center justify-between px-3 py-1.5 text-xs transition-colors border-l-2 ${
                           active
                             ? 'bg-[#1d1d1d] text-[#e0e0e0] border-[#6d4fc4]'
-                            : 'text-[#777] hover:bg-[#1a1a1a] hover:text-[#bbb] border-transparent'
+                            : 'border-transparent text-slate-500 hover:bg-white/[0.04] hover:text-slate-200'
                         }`}
                       >
                         <span className="truncate pl-2 flex-1">
@@ -194,8 +194,8 @@ export default function Sidebar({ docs }: SidebarProps) {
       </nav>
 
       {/* ── Footer ── */}
-      <div className="px-3 py-2.5 border-t border-[#1e1e1e]">
-        <p className="text-[10px] text-[#333]">{docs.length} doc{docs.length !== 1 ? 's' : ''}</p>
+      <div className="border-t border-white/[0.07] px-4 py-3">
+        <p className="text-[10px] text-slate-600">{docs.length} doc{docs.length !== 1 ? 's' : ''}</p>
       </div>
     </aside>
   );

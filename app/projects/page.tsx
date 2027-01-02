@@ -78,40 +78,40 @@ export default async function ProjectsPage() {
   const { projects, error } = await getProjects();
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-3xl font-bold">Projects</h1>
-      <p className="mb-2 text-sm text-gray-500">
+    <main className="mc-page">
+      <h1 className="mb-2 text-3xl font-semibold tracking-tight text-slate-100">Projects</h1>
+      <p className="mb-8 max-w-2xl text-sm leading-6 text-slate-400">
         High-level view of active projects pulled from{" "}
         <code>brain/projects</code>.
       </p>
 
       {error && (
-        <div className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-xs text-rose-200">
           {error}
         </div>
       )}
 
       {projects.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-slate-400">
           No projects found. Create markdown files in{" "}
           <code>brain/projects/</code> to see them here.
         </p>
       ) : (
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {projects.map((project) => (
             <a
               href={`/projects/${project.slug}`}
               key={project.slug}
-              className="block rounded border border-gray-200 bg-white/40 p-4 shadow-sm transition hover:border-blue-300 hover:bg-white"
+              className="block mc-card mc-card-hover p-5 transition hover:border-blue-300 hover:bg-white"
             >
-              <h2 className="text-xl font-semibold">{project.title}</h2>
+              <h2 className="text-lg font-semibold text-slate-100">{project.title}</h2>
               {project.status && (
-                <p className="mt-1 text-xs font-medium uppercase tracking-wide text-blue-600">
+                <p className="mt-1 text-xs font-medium uppercase tracking-wide text-violet-300">
                   {project.status}
                 </p>
               )}
               {project.description && (
-                <p className="mt-2 text-sm text-gray-700 line-clamp-3">
+                <p className="mt-2 text-sm text-slate-300 line-clamp-3">
                   {project.description}
                 </p>
               )}

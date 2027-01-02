@@ -62,15 +62,15 @@ export default function HomeView({ docs }: HomeViewProps) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-8 py-10">
+    <div className="mc-page">
       {/* ── Hero ── */}
       <div className="mb-10 flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
             <span className="text-2xl">🧠</span>
-            <h1 className="text-2xl font-bold text-[#f0f0f0] tracking-tight">Mission Control</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">Mission Control</h1>
           </div>
-          <p className="text-sm text-[#555] ml-[2.75rem]">
+          <p className="ml-[2.75rem] text-sm text-slate-400">
             {docs.length} document{docs.length !== 1 ? 's' : ''} across {orderedCategories.length} categor
             {orderedCategories.length !== 1 ? 'ies' : 'y'}
           </p>
@@ -98,7 +98,7 @@ export default function HomeView({ docs }: HomeViewProps) {
                 alert('Failed to create daily note');
               }
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-[#303030] bg-[#141414] px-3 py-1.5 text-xs font-medium text-[#ddd] hover:bg-[#1a1a1a]"
+            className="inline-flex items-center gap-1 mc-button"
           >
             + New Daily Note
           </button>
@@ -125,7 +125,7 @@ export default function HomeView({ docs }: HomeViewProps) {
                 alert('Failed to create research note');
               }
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-[#303030] bg-[#141414] px-3 py-1.5 text-xs font-medium text-[#aaa] hover:bg-[#1a1a1a]"
+            className="inline-flex items-center gap-1 mc-button"
           >
             + New Research Note
           </button>
@@ -134,7 +134,7 @@ export default function HomeView({ docs }: HomeViewProps) {
 
       {/* ── Recent ── */}
       <section className="mb-10">
-        <h2 className="text-[11px] font-semibold text-[#444] uppercase tracking-widest mb-4">
+        <h2 className="mc-eyebrow mb-4">
           Recent
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -144,10 +144,10 @@ export default function HomeView({ docs }: HomeViewProps) {
               <Link
                 key={doc.slug.join('/')}
                 href={`/doc/${doc.slug.join('/')}`}
-                className="group p-4 rounded-lg border border-[#1e1e1e] bg-[#141414] hover:border-[#2e2e2e] hover:bg-[#191919] transition-all"
+                className="group p-4 mc-card mc-card-hover"
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <h3 className="text-sm font-medium text-[#d0d0d0] group-hover:text-[#f0f0f0] transition-colors truncate flex-1">
+                  <h3 className="text-sm font-medium text-slate-200 group-hover:text-white transition-colors truncate flex-1">
                     {doc.title}
                   </h3>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full border flex-shrink-0 ${catStyle}`}>
@@ -155,7 +155,7 @@ export default function HomeView({ docs }: HomeViewProps) {
                   </span>
                 </div>
                 {doc.date && (
-                  <p className="text-[10px] text-[#383838]">{formatDate(doc.date)}</p>
+                  <p className="text-[10px] text-slate-500">{formatDate(doc.date)}</p>
                 )}
               </Link>
             );
@@ -165,10 +165,10 @@ export default function HomeView({ docs }: HomeViewProps) {
 
       {/* ── By Category ── */}
       <section>
-        <h2 className="text-[11px] font-semibold text-[#444] uppercase tracking-widest mb-4">
+        <h2 className="mc-eyebrow mb-4">
           By Category
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {orderedCategories.map((cat) => {
             const catStyle = CATEGORY_COLORS[cat] ?? 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20';
             const catDocs = groups[cat];
@@ -177,15 +177,15 @@ export default function HomeView({ docs }: HomeViewProps) {
               <Link
                 key={cat}
                 href={`/doc/${mostRecent.slug.join('/')}`}
-                className="group p-4 rounded-lg border border-[#1e1e1e] bg-[#141414] hover:border-[#2e2e2e] hover:bg-[#191919] transition-all"
+                className="group p-4 mc-card mc-card-hover"
               >
                 <div className={`text-xs px-2.5 py-1 rounded-full border inline-flex mb-2 ${catStyle}`}>
                   {cat}
                 </div>
-                <p className="text-lg font-bold text-[#e0e0e0] group-hover:text-white transition-colors">
+                <p className="text-2xl font-semibold text-slate-100 group-hover:text-white transition-colors">
                   {catDocs.length}
                 </p>
-                <p className="text-[11px] text-[#444]">
+                <p className="text-[11px] text-slate-500">
                   document{catDocs.length !== 1 ? 's' : ''}
                 </p>
               </Link>

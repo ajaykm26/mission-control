@@ -113,7 +113,7 @@ export default function Sidebar({ docs }: SidebarProps) {
         </div>
         <div className="relative">
           <svg
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[#444]"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-500"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -138,7 +138,7 @@ export default function Sidebar({ docs }: SidebarProps) {
       {/* ── Nav ── */}
       <nav className="flex-1 overflow-y-auto py-4">
         {groupOrder.length === 0 && (
-          <p className="text-[#444] text-xs px-4 py-3">
+          <p className="px-4 py-3 text-xs text-slate-400">
             {search ? 'No results' : 'No documents'}
           </p>
         )}
@@ -171,7 +171,7 @@ export default function Sidebar({ docs }: SidebarProps) {
                         href={`/doc/${doc.slug.join('/')}`}
                         className={`flex items-center justify-between px-3 py-1.5 text-xs transition-colors border-l-2 ${
                           active
-                            ? 'bg-[#1d1d1d] text-[#e0e0e0] border-[#6d4fc4]'
+                            ? 'border-violet-400 bg-violet-400/10 text-slate-100'
                             : 'border-transparent text-slate-500 hover:bg-white/[0.04] hover:text-slate-200'
                         }`}
                       >
@@ -179,7 +179,7 @@ export default function Sidebar({ docs }: SidebarProps) {
                           {doc.title}
                         </span>
                         {doc.date && (
-                          <span className="text-[10px] text-[#3a3a3a] ml-1.5 flex-shrink-0">
+                          <span className="ml-1.5 text-[10px] text-slate-600 flex-shrink-0">
                             {formatShortDate(doc.date)}
                           </span>
                         )}

@@ -47,9 +47,9 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 
   if (!filePath) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="mb-4 text-3xl font-bold">Project not found</h1>
-        <p className="text-sm text-gray-500">
+      <main className="mc-page">
+        <h1 className="mb-2 text-3xl font-semibold tracking-tight text-slate-100">Project not found</h1>
+        <p className="text-sm leading-6 text-slate-400">
           No project markdown file found for slug <code>{params.slug}</code> in
           <code> brain/projects/</code>.
         </p>
@@ -68,14 +68,14 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
     : [];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <header className="mb-6 border-b border-gray-200 pb-4">
-        <h1 className="text-3xl font-bold">
+    <main className="mc-page">
+      <header className="mb-8 border-b border-white/[0.07] pb-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-100">
           {frontmatter.title || params.slug}
         </h1>
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-gray-600">
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-400">
           {frontmatter.status && (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-blue-700">
+            <span className="rounded-full border border-violet-300/20 bg-violet-400/10 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-violet-200">
               {frontmatter.status}
             </span>
           )}
@@ -88,8 +88,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 
         {repos.length > 0 && (
           <div className="mt-3 space-y-1 text-sm">
-            <div className="font-medium text-gray-700">Repos</div>
-            <ul className="list-inside list-disc text-blue-700">
+            <div className="font-medium text-slate-200">Repos</div>
+            <ul className="list-inside list-disc text-violet-300">
               {repos.map((repo) => (
                 <li key={repo}>
                   <a
@@ -107,7 +107,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         )}
       </header>
 
-      <section className="prose max-w-none">
+      <section className="mc-card p-6 prose prose-invert max-w-none prose-headings:text-slate-100 prose-p:text-slate-300 prose-a:text-violet-300 prose-strong:text-slate-100">
         {/* Render markdown content for this project. We pass a minimal Doc-like object to DocContent. */}
         <DocContent
           doc={{

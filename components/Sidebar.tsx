@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import type { DocMeta } from '@/lib/docs';
+import AuthControls from '@/components/AuthControls';
 
 interface SidebarProps {
   docs: DocMeta[];
@@ -216,6 +217,9 @@ export default function Sidebar({ docs }: SidebarProps) {
       {/* ── Footer ── */}
       <div className="px-3 py-2.5 border-t border-[#1e1e1e]">
         <p className="text-[10px] text-[#333]">{docs.length} doc{docs.length !== 1 ? 's' : ''}</p>
+        <div className="mt-2">
+          <AuthControls />
+        </div>
       </div>
     </aside>
   );

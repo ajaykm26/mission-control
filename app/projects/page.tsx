@@ -1,4 +1,5 @@
 import matter from "gray-matter";
+import EmptyState from "@/components/EmptyState";
 
 interface Project {
   slug: string;
@@ -92,17 +93,20 @@ export default async function ProjectsPage() {
       )}
 
       {projects.length === 0 ? (
-        <p className="text-slate-400">
-          No projects found. Create markdown files in{" "}
-          <code>brain/projects/</code> to see them here.
-        </p>
+        <EmptyState
+          icon="◈"
+          title="No projects yet"
+          description="Projects will appear here when Markdown files are added to brain/projects."
+          actionHref="/"
+          actionLabel="Return to overview"
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {projects.map((project) => (
             <a
               href={`/projects/${project.slug}`}
               key={project.slug}
-              className="block mc-card mc-card-hover p-5 transition hover:border-blue-300 hover:bg-white"
+              className="block mc-card mc-card-hover p-5"
             >
               <h2 className="text-lg font-semibold text-slate-100">{project.title}</h2>
               {project.status && (

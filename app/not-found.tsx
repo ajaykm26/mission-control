@@ -4,8 +4,8 @@ export default function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center h-full text-center px-8">
       <span className="text-4xl mb-4">🔍</span>
-      <h2 className="text-lg font-semibold text-[#e0e0e0] mb-2">Document not found</h2>
-      <p className="text-sm text-[#555] mb-6">
+      <h2 className="mb-2 text-lg font-semibold text-slate-100">Document not found</h2>
+      <p className="mb-6 text-sm text-slate-400">
         This document doesn&apos;t exist or has been moved.
       </p>
       <Link

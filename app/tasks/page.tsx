@@ -1,5 +1,6 @@
 import matter from 'gray-matter';
 import ReactMarkdown from 'react-markdown';
+import EmptyState from '@/components/EmptyState';
 
 export const revalidate = 60;
 
@@ -34,11 +35,12 @@ async function fetchBrainFile(relPath: string): Promise<string> {
   return content;
 }
 
-async function loadTaskBoardMarkdown(): Promise<{ content: string; error?: string }> {
+async function loadTaskBoardMarkdown(): Promise<{ content: string; error?: string; empty?: boolean }> {
   try {
     const content = await fetchBrainFile('projects/task-board.md');
     return {
-      content: content || '# Mission Control Task Board\n\nNo tasks found yet.',
+      content: content || '',
+      empty: !content,
     };
   } catch (e) {
     console.error('Failed to load task board from GitHub', e);
@@ -51,7 +53,7 @@ async function loadTaskBoardMarkdown(): Promise<{ content: string; error?: strin
 }
 
 export default async function TasksPage() {
-  const { content, error } = await loadTaskBoardMarkdown();
+  const { content, error, empty } = await loadTaskBoardMarkdown();
 
   return (
     <main className="mc-page">
@@ -66,9 +68,13 @@ export default async function TasksPage() {
           {error}
         </div>
       )}
-      <section className="prose max-w-none prose-sm">
-        <ReactMarkdown>{content}</ReactMarkdown>
-      </section>
+      {empty ? (
+        <EmptyState icon="✓" title="No tasks on the board" description="Add an item to brain/projects/task-board.md with a status and assignee to see it here." actionHref="/" actionLabel="Return to overview" />
+      ) : (
+        <section className="mc-card p-6 prose prose-invert max-w-none prose-sm prose-headings:text-slate-100 prose-p:text-slate-300 prose-a:text-violet-300 prose-strong:text-slate-100">
+          <ReactMarkdown>{content}</ReactMarkdown>
+        </section>
+      )}
     </main>
   );
 }

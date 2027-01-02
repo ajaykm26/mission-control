@@ -1,5 +1,6 @@
 import matter from 'gray-matter';
 import ReactMarkdown from 'react-markdown';
+import EmptyState from '@/components/EmptyState';
 
 export const revalidate = 60;
 
@@ -34,11 +35,12 @@ async function fetchBrainFile(relPath: string): Promise<string> {
   return content;
 }
 
-async function loadCalendarMarkdown(): Promise<{ content: string; error?: string }> {
+async function loadCalendarMarkdown(): Promise<{ content: string; error?: string; empty?: boolean }> {
   try {
     const content = await fetchBrainFile('projects/calendar.md');
     return {
-      content: content || '# Mission Control Calendar\n\nNo entries yet.',
+      content: content || '',
+      empty: !content,
     };
   } catch (e) {
     console.error('Failed to load calendar from GitHub', e);
@@ -51,7 +53,7 @@ async function loadCalendarMarkdown(): Promise<{ content: string; error?: string
 }
 
 export default async function CalendarPage() {
-  const { content, error } = await loadCalendarMarkdown();
+  const { content, error, empty } = await loadCalendarMarkdown();
 
   return (
     <main className="mc-page">
@@ -66,9 +68,13 @@ export default async function CalendarPage() {
           {error}
         </div>
       )}
-      <section className="prose max-w-none prose-sm">
-        <ReactMarkdown>{content}</ReactMarkdown>
-      </section>
+      {empty ? (
+        <EmptyState icon="◷" title="Calendar is clear" description="Scheduled tasks and automations will appear here when they are recorded in brain/projects/calendar.md." actionHref="/" actionLabel="Return to overview" />
+      ) : (
+        <section className="mc-card p-6 prose prose-invert max-w-none prose-sm prose-headings:text-slate-100 prose-p:text-slate-300 prose-a:text-violet-300 prose-strong:text-slate-100">
+          <ReactMarkdown>{content}</ReactMarkdown>
+        </section>
+      )}
     </main>
   );
 }

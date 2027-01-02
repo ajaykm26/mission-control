@@ -93,7 +93,7 @@ export default function DocContent({ doc }: DocContentProps) {
           <h1 className="text-2xl font-bold text-[#f0f0f0] mb-2 leading-snug break-words">{doc.title}</h1>
           <div className="flex items-center gap-2.5 flex-wrap mb-1">
             {doc.date && (
-              <span className="text-xs text-[#555]">{formatDate(doc.date)}</span>
+              <span className="text-xs text-slate-400">{formatDate(doc.date)}</span>
             )}
             {doc.date && doc.category && (
               <span className="text-[#2a2a2a]">·</span>
@@ -106,21 +106,21 @@ export default function DocContent({ doc }: DocContentProps) {
             {(doc.tags ?? []).map((tag) => (
               <span
                 key={tag}
-                className="text-xs px-2 py-0.5 rounded-full bg-[#1c1c1c] text-[#555] border border-[#282828]"
+                className="text-xs px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-slate-400"
               >
                 #{tag}
               </span>
             ))}
           </div>
           {(doc.lastCommitAuthor || doc.lastCommitDate) && (
-            <div className="text-[11px] text-[#444] flex flex-wrap gap-1">
+            <div className="text-[11px] text-slate-500 flex flex-wrap gap-1">
               <span>Last updated</span>
               {doc.lastCommitDate && (
                 <span>{formatDateTime(doc.lastCommitDate)}</span>
               )}
               {doc.lastCommitAuthor && (
                 <span>
-                  by <span className="text-[#777]">{doc.lastCommitAuthor}</span>
+                  by <span className="text-slate-300">{doc.lastCommitAuthor}</span>
                 </span>
               )}
             </div>
@@ -175,7 +175,7 @@ export default function DocContent({ doc }: DocContentProps) {
             }}
             spellCheck={false}
           />
-          <p className="mt-2 text-[11px] text-[#555]">
+          <p className="mt-2 text-[11px] text-slate-400">
             Changes are saved back to the <code>brain</code> GitHub repo. The app may take up to a minute
             to revalidate and show updates everywhere.
           </p>
@@ -202,7 +202,7 @@ export default function DocContent({ doc }: DocContentProps) {
           prose-td:text-[#999] prose-td:border-[#222]
           prose-thead:border-[#2a2a2a]
           prose-ul:text-[#aaa] prose-ol:text-[#aaa]
-          prose-li:text-[#aaa] prose-li:marker:text-[#444]
+          prose-li:text-[#aaa] prose-li:marker:text-slate-600
           prose-img:rounded-lg prose-img:border prose-img:border-[#2a2a2a]
         "
         >

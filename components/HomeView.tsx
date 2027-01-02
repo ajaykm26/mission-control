@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { DocMeta } from '@/lib/docs';
+import EmptyState from '@/components/EmptyState';
 
 interface HomeViewProps {
   docs: DocMeta[];
@@ -49,14 +50,12 @@ export default function HomeView({ docs }: HomeViewProps) {
 
   if (docs.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center px-8">
-        <span className="text-5xl mb-4">🧠</span>
-        <h1 className="text-xl font-semibold text-[#e0e0e0] mb-2">Mission Control</h1>
-        <p className="text-sm text-[#555] max-w-sm">
-          No documents found. Add Markdown files to the{' '}
-          <code className="text-[#777] bg-[#1c1c1c] px-1.5 py-0.5 rounded text-xs">brain/</code>{' '}
-          directory to get started.
-        </p>
+      <div className="mc-page flex min-h-full items-center justify-center">
+        <EmptyState
+          icon="🧠"
+          title="Your workspace is ready"
+          description="No Markdown documents are indexed yet. Add content to the brain repository and it will appear here automatically."
+        />
       </div>
     );
   }

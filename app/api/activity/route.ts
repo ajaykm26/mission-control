@@ -1,8 +1,5 @@
 import { NextResponse } from 'next/server'
-
-const GITHUB_OWNER = process.env.GITHUB_OWNER || 'ajaykm26'
-const GITHUB_REPO = process.env.GITHUB_REPO || 'brain'
-const GITHUB_API = 'https://api.github.com'
+import { github, isGitHubClientError } from '@/lib/github'
 
 function slugify(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'activity'
@@ -26,15 +23,11 @@ export async function POST(request: Request) {
     const date = timestamp.toISOString().slice(0, 10)
     const path = `mission-control/activity/${timestamp.toISOString().replace(/[:.]/g, '-')}-${slugify(body.title)}.md`
     const content = `---\ntitle: "${body.title.replace(/"/g, '\\"')}"\ndate: "${date}"\ntimestamp: "${timestamp.toISOString()}"\ntype: "${body.type || 'general'}"\nstatus: "${body.status || 'completed'}"${body.project ? `\nproject: "${body.project.replace(/"/g, '\\"')}"` : ''}\n---\n\n${body.summary}\n`
-    const response = await fetch(`${GITHUB_API}/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${path}`, {
-      method: 'PUT',
-      headers: { Accept: 'application/vnd.github.v3+json', Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: `Record activity: ${body.title}`, content: Buffer.from(content).toString('base64') }),
-    })
-    if (!response.ok) return NextResponse.json({ error: 'GitHub rejected the activity record', status: response.status }, { status: 502 })
+    await github.putFile(path, content, `Record activity: ${body.title}`)
     return NextResponse.json({ ok: true, path })
   } catch (error) {
     console.error('activity ingest error', error)
-    return NextResponse.json({ error: 'Could not record activity' }, { status: 500 })
+    const status = isGitHubClientError(error) && error.kind === 'configuration' ? 500 : 502
+    return NextResponse.json({ error: isGitHubClientError(error) ? error.message : 'Could not record activity' }, { status })
   }
 }

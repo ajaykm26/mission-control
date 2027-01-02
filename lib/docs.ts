@@ -1,7 +1,4 @@
-const GITHUB_OWNER = 'ajaykm26'
-const GITHUB_REPO = 'brain'
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN
-const GITHUB_API = 'https://api.github.com'
+import { github } from '@/lib/github'
 
 export interface DocMeta {
   slug: string[]
@@ -19,27 +16,10 @@ export interface Doc extends DocMeta {
   lastCommitDate?: string
 }
 
-async function githubFetch(path: string) {
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github.v3+json',
-  }
-  if (GITHUB_TOKEN) {
-    headers['Authorization'] = `Bearer ${GITHUB_TOKEN}`
-  }
-  const res = await fetch(`${GITHUB_API}${path}`, {
-    headers,
-    next: { revalidate: 60 }, // revalidate every 60 seconds
-  })
-  if (!res.ok) throw new Error(`GitHub API error: ${res.status} ${path}`)
-  return res.json()
-}
-
 // Recursively get all .md files from the repo
-async function getAllFiles(dir = ''): Promise<{ path: string; download_url: string }[]> {
-  const items = await githubFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${dir}`
-  )
-  const files: { path: string; download_url: string }[] = []
+async function getAllFiles(dir = ''): Promise<{ path: string; download_url?: string | null }[]> {
+  const items = await github.listDirectory(dir)
+  const files: { path: string; download_url?: string | null }[] = []
   for (const item of items) {
     if (item.type === 'file' && item.name.endsWith('.md') && item.name !== 'README.md') {
       files.push({ path: item.path, download_url: item.download_url })
@@ -88,9 +68,7 @@ function titleFromSlug(slug: string[]): string {
 
 async function getLastCommit(path: string): Promise<{ author?: string; date?: string }> {
   try {
-    const commits = await githubFetch(
-      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits?path=${encodeURIComponent(path)}&per_page=1`
-    ) as any[]
+    const commits = await github.getLatestCommit(path)
     if (!Array.isArray(commits) || commits.length === 0) return {}
     const commit = commits[0]
     const authorName: string | undefined = commit.commit?.author?.name
@@ -122,9 +100,8 @@ export async function getAllDocs(): Promise<DocMeta[]> {
 export async function getDoc(slug: string[]): Promise<Doc | null> {
   const filePath = slug.join('/') + '.md'
   try {
-    const items = await githubFetch(
-      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${filePath}`
-    )
+    const items = await github.getFile(filePath)
+    if (!items.content) throw new Error(`GitHub file has no content: ${filePath}`)
     const raw = Buffer.from(items.content, 'base64').toString('utf-8')
     const { frontmatter, content } = parseFrontmatter(raw)
 

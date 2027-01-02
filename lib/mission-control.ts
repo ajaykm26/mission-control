@@ -1,9 +1,5 @@
 import matter from 'gray-matter'
-
-const GITHUB_OWNER = process.env.GITHUB_OWNER || 'ajaykm26'
-const GITHUB_REPO = process.env.GITHUB_REPO || 'brain'
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN
-const GITHUB_API = 'https://api.github.com'
+import { github } from '@/lib/github'
 
 export type ProjectStatus = 'planned' | 'active' | 'blocked' | 'done' | 'archived' | string
 
@@ -32,14 +28,6 @@ export interface Project {
   path: string
 }
 
-async function githubFetch(pathname: string) {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github.v3+json' }
-  if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`
-  const res = await fetch(`${GITHUB_API}${pathname}`, { headers, next: { revalidate: 60 } })
-  if (!res.ok) throw new Error(`GitHub API error: ${res.status} ${pathname}`)
-  return res.json()
-}
-
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
 }
@@ -57,7 +45,7 @@ function asProgress(value: unknown): number | undefined {
 }
 
 async function loadDirectory(dir: string) {
-  const items = (await githubFetch(`/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${dir}`)) as any[]
+  const items = await github.listDirectory(dir)
   return items.filter((item) => item.type === 'file' && item.name.endsWith('.md'))
 }
 
@@ -66,7 +54,8 @@ export async function getIdeas(): Promise<{ ideas: Idea[]; error?: string }> {
     const files = await loadDirectory('ideas')
     const ideas: Idea[] = []
     for (const file of files) {
-      const raw = await (await fetch(file.download_url)).text()
+      if (!file.download_url) continue
+      const raw = await github.getDownloadText(file.download_url)
       const { data, content } = matter(raw)
       ideas.push({
         slug: file.name.replace(/\.md$/, ''),
@@ -93,7 +82,8 @@ export async function getProjects(): Promise<{ projects: Project[]; error?: stri
     const files = await loadDirectory('projects')
     const projects: Project[] = []
     for (const file of files) {
-      const raw = await (await fetch(file.download_url)).text()
+      if (!file.download_url) continue
+      const raw = await github.getDownloadText(file.download_url)
       const { data, content } = matter(raw)
       projects.push({
         slug: file.name.replace(/\.md$/, ''),

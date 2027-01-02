@@ -1,27 +1,29 @@
-import matter from 'gray-matter';
 import ReactMarkdown from 'react-markdown';
 import { github } from '@/lib/github';
+import { normalizeCalendar } from '@/lib/models';
 
 export const revalidate = 60;
 
-async function fetchBrainFile(relPath: string): Promise<string> {
+async function fetchBrainFile(relPath: string): Promise<{ content: string; records: ReturnType<typeof normalizeCalendar>['records'] }> {
   const data = await github.getFile(relPath);
   if (!data.content) throw new Error(`GitHub file has no content: ${relPath}`);
   const raw = Buffer.from(data.content, 'base64').toString('utf-8');
-  const { content } = matter(raw);
-  return content;
+  const calendar = normalizeCalendar(raw, relPath);
+  return { content: calendar.content, records: calendar.records };
 }
 
-async function loadCalendarMarkdown(): Promise<{ content: string; error?: string }> {
+async function loadCalendarMarkdown(): Promise<{ content: string; records: ReturnType<typeof normalizeCalendar>['records']; error?: string }> {
   try {
-    const content = await fetchBrainFile('projects/calendar.md');
+    const { content, records } = await fetchBrainFile('projects/calendar.md');
     return {
       content: content || '# Mission Control Calendar\n\nNo entries yet.',
+      records,
     };
   } catch (e) {
     console.error('Failed to load calendar from GitHub', e);
     return {
       content: '# Mission Control Calendar\n\nNo calendar file found yet.',
+      records: [],
       error:
         'Could not load calendar from GitHub. Check brain/projects/calendar.md and GITHUB_TOKEN.',
     };

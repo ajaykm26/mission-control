@@ -1,27 +1,29 @@
-import matter from 'gray-matter';
 import ReactMarkdown from 'react-markdown';
 import { github } from '@/lib/github';
+import { normalizeTaskBoard } from '@/lib/models';
 
 export const revalidate = 60;
 
-async function fetchBrainFile(relPath: string): Promise<string> {
+async function fetchBrainFile(relPath: string): Promise<{ content: string; tasks: ReturnType<typeof normalizeTaskBoard>['tasks'] }> {
   const data = await github.getFile(relPath);
   if (!data.content) throw new Error(`GitHub file has no content: ${relPath}`);
   const raw = Buffer.from(data.content, 'base64').toString('utf-8');
-  const { content } = matter(raw);
-  return content;
+  const board = normalizeTaskBoard(raw, relPath);
+  return { content: board.content, tasks: board.tasks };
 }
 
-async function loadTaskBoardMarkdown(): Promise<{ content: string; error?: string }> {
+async function loadTaskBoardMarkdown(): Promise<{ content: string; tasks: ReturnType<typeof normalizeTaskBoard>['tasks']; error?: string }> {
   try {
-    const content = await fetchBrainFile('projects/task-board.md');
+    const { content, tasks } = await fetchBrainFile('projects/task-board.md');
     return {
       content: content || '# Mission Control Task Board\n\nNo tasks found yet.',
+      tasks,
     };
   } catch (e) {
     console.error('Failed to load task board from GitHub', e);
     return {
       content: '# Mission Control Task Board\n\nNo task board file found yet.',
+      tasks: [],
       error:
         'Could not load task board from GitHub. Check brain/projects/task-board.md and GITHUB_TOKEN.',
     };
